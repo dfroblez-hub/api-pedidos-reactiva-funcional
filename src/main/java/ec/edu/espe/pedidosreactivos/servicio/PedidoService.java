@@ -1,10 +1,9 @@
 package ec.edu.espe.pedidosreactivos.servicio;
 
-import ec.edu.espe.pedidosreactivos.excepcion.PedidoNoEncontradoExcepcion;
+import ec.edu.espe.pedidosreactivos.excepcion.PedidoNoEncontradoException;
 import ec.edu.espe.pedidosreactivos.modelo.Pedido;
 import ec.edu.espe.pedidosreactivos.repositorio.PedidoRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.accept.RequestedContentTypeResolver;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -19,13 +18,11 @@ public class PedidoService {
 
     private final PedidoRepository pedidoRepository;
     private final Supplier<String> mensajeEstado;
-    private final RequestedContentTypeResolver requestedContentTypeResolver;
 
-    public PedidoService(PedidoRepository pedidoRepository, RequestedContentTypeResolver requestedContentTypeResolver) {
+    public PedidoService(PedidoRepository pedidoRepository) {
         this.pedidoRepository = pedidoRepository;
         this.mensajeEstado = ()-> "Servicio de pedidos operativo: "
                 + pedidoRepository.findAll().size() + " pedidos en memoria";
-        this.requestedContentTypeResolver = requestedContentTypeResolver;
     }
 
     // Stream API: Clientes de pedidos aprobados >= 100, en UPPERCASE, sin duplicados y ordenados
@@ -52,7 +49,7 @@ public class PedidoService {
         return listar()
                 .filter(pedido -> pedido.id().equals(id))
                 .next()
-                .switchIfEmpty(Mono.error( ()-> new PedidoNoEncontradoExcepcion(id)));
+                .switchIfEmpty(Mono.error( ()-> new PedidoNoEncontradoException(id)));
     }
 
     public Mono<List<String>> clientesAprobados(){

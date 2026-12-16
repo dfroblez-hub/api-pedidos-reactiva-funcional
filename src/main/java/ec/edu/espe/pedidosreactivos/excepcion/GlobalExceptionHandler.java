@@ -11,8 +11,8 @@ import java.net.URI;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(PedidoNoEncontradoExcepcion.class)
-    public ProblemDetail manejarPedidoNoEncontrado(PedidoNoEncontradoExcepcion ex, ServerWebExchange exchange){
+    @ExceptionHandler(PedidoNoEncontradoException.class)
+    public ProblemDetail manejarPedidoNoEncontrado(PedidoNoEncontradoException ex, ServerWebExchange exchange){
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
         problema.setTitle("Pedido no encontrado");
         problema.setInstance(URI.create(exchange.getRequest().getPath().value()));
